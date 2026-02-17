@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Pain of Free Will</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: #1a1a2e;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#canvas {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+#svg-wrap {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+text {
+  font-family: Arial, Helvetica, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.label-dark   { fill: #1a1a1a; }
+.label-center { fill: #2a2a2a; font-style: italic; font-weight: 400; letter-spacing: 0; }
+
+.conn { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.conn-pain    { stroke: #e05030; stroke-width: 3; }
+.conn-power   { stroke: #2d9e6b; stroke-width: 3; }
+.conn-diamond { stroke: #e8c030; stroke-width: 2.5; stroke-dasharray: 8 5; }
+
+.node { cursor: pointer; }
+/* hover only on non-touch devices */
+@media (hover: hover) {
+  .node:hover { filter: brightness(1.2); }
+}
+.node.tapped { filter: brightness(1.25); }
+
+/* Hint bar at bottom */
+#hint {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.55);
+  color: rgba(255,255,255,0.5);
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  pointer-events: none;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  transition: opacity 0.5s;
+}
+
+/* Tooltip panel — fixed at bottom of screen on mobile */
+#tooltip {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: -200px;
+  background: rgba(8,8,18,0.97);
+  border: 1px solid rgba(232,192,48,0.4);
+  border-radius: 12px;
+  color: #efefef;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 14px 16px 16px;
+  z-index: 99;
+  transition: bottom 0.3s cubic-bezier(0.34,1.1,0.64,1);
+  max-height: 38vh;
+  overflow-y: auto;
+}
+#tooltip.show { bottom: 12px; }
+
+#tooltip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 7px;
+}
+#ttl {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #e8c030;
+  font-weight: 700;
+  flex: 1;
+}
+#tt-close {
+  color: rgba(255,255,255,0.4);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0 0 12px;
+  flex-shrink: 0;
+}
+#ttb { color: #d8d8d8; }
+</style>
+</head>
+<body>
+
+<div id="canvas">
+  <div id="svg-wrap">
+    <svg id="mindmap" viewBox="0 0 1100 660" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="rgba(0,0,0,0.55)"/>
+        </filter>
+        <filter id="sh2" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="rgba(0,0,0,0.65)"/>
+        </filter>
+      </defs>
+
+      <!-- ── CONNECTORS ── -->
+      <line class="conn conn-pain"    x1="462" y1="330" x2="415" y2="330"/>
+      <line class="conn conn-power"   x1="638" y1="330" x2="685" y2="330"/>
+      <line class="conn conn-diamond" x1="350" y1="265" x2="550" y2="215"/>
+      <line class="conn conn-diamond" x1="550" y1="215" x2="750" y2="265"/>
+      <line class="conn conn-diamond" x1="750" y1="395" x2="550" y2="445"/>
+      <line class="conn conn-diamond" x1="550" y1="445" x2="350" y2="395"/>
+      <line class="conn conn-diamond" x1="550" y1="215" x2="550" y2="278"/>
+      <line class="conn conn-diamond" x1="550" y1="445" x2="550" y2="382"/>
+
+      <!-- Pain satellites -->
+      <line class="conn conn-pain" x1="330" y1="278" x2="290" y2="205"/>
+      <line class="conn conn-pain" x1="308" y1="295" x2="233" y2="265"/>
+      <line class="conn conn-pain" x1="285" y1="330" x2="219" y2="330"/>
+      <line class="conn conn-pain" x1="308" y1="365" x2="233" y2="395"/>
+      <line class="conn conn-pain" x1="330" y1="382" x2="291" y2="455"/>
+
+      <!-- Power satellites -->
+      <line class="conn conn-power" x1="770" y1="278" x2="810" y2="205"/>
+      <line class="conn conn-power" x1="792" y1="295" x2="867" y2="265"/>
+      <line class="conn conn-power" x1="815" y1="330" x2="881" y2="330"/>
+      <line class="conn conn-power" x1="792" y1="365" x2="867" y2="395"/>
+      <line class="conn conn-power" x1="770" y1="382" x2="809" y2="455"/>
+
+      <!-- ── PAIN SATELLITES ── -->
+      <g class="node" data-label="Source of Desires"
+         data-tip="If our desires arise from biology and circumstance, are they truly 'ours'? The origin of wanting haunts any claim to freedom.">
+        <circle cx="263" cy="178" r="44" fill="#c94020" filter="url(#sh)"/>
+        <text x="263" y="169" fill="#fff" font-size="10">SOURCE</text>
+        <text x="263" y="182" fill="#fff" font-size="10">OF</text>
+        <text x="263" y="195" fill="#fff" font-size="10">DESIRES</text>
+      </g>
+
+      <g class="node" data-label="Chaos"
+         data-tip="Without determinism, true freedom means outcomes can't be fully predicted — the universe stays open-ended.">
+        <circle cx="198" cy="242" r="44" fill="#c94020" filter="url(#sh)"/>
+        <text x="198" y="242" fill="#fff" font-size="12.5">CHAOS</text>
+      </g>
+
+      <g class="node" data-label="String Pulling"
+         data-tip="The worry that we are puppets — of genetics, culture, trauma — pulling strings we didn't choose to hold.">
+        <circle cx="175" cy="330" r="44" fill="#c94020" filter="url(#sh)"/>
+        <text x="175" y="323" fill="#fff" font-size="11">STRING</text>
+        <text x="175" y="337" fill="#fff" font-size="11">PULLING</text>
+      </g>
+
+      <g class="node" data-label="Uncaused Choices"
+         data-tip="For a choice to be truly free, must it have no prior cause? But a causeless choice seems random — not free, just arbitrary.">
+        <circle cx="198" cy="418" r="44" fill="#c94020" filter="url(#sh)"/>
+        <text x="198" y="409" fill="#fff" font-size="10">UN-</text>
+        <text x="198" y="421" fill="#fff" font-size="10">CAUSED</text>
+        <text x="198" y="433" fill="#fff" font-size="10">CHOICES</text>
+      </g>
+
+      <g class="node" data-label="Lack of Choice"
+         data-tip="We didn't choose to exist, to be born where we were, or to have the nature we have. Our freedom begins in chains.">
+        <circle cx="262" cy="482" r="44" fill="#c94020" filter="url(#sh)"/>
+        <text x="262" y="475" fill="#fff" font-size="11">LACK OF</text>
+        <text x="262" y="489" fill="#fff" font-size="11">CHOICE</text>
+      </g>
+
+      <!-- ── POWER SATELLITES ── -->
+      <g class="node" data-label="Outcomes"
+         data-tip="Freedom means our choices materially change what happens. We are not spectators — we are co-authors of reality.">
+        <circle cx="837" cy="178" r="44" fill="#28a066" filter="url(#sh)"/>
+        <text x="837" y="178" fill="#fff" font-size="11.5">OUTCOMES</text>
+      </g>
+
+      <g class="node" data-label="Order"
+         data-tip="Free will is the source of moral order — we hold each other accountable because we believe we could have chosen otherwise.">
+        <circle cx="902" cy="242" r="44" fill="#28a066" filter="url(#sh)"/>
+        <text x="902" y="242" fill="#fff" font-size="13">ORDER</text>
+      </g>
+
+      <g class="node" data-label="Authorship"
+         data-tip="The deepest gift of free will — the sense that this life, with all its pain and beauty, is genuinely mine. I wrote it.">
+        <circle cx="925" cy="330" r="44" fill="#28a066" filter="url(#sh)"/>
+        <text x="925" y="323" fill="#fff" font-size="11">AUTHOR-</text>
+        <text x="925" y="337" fill="#fff" font-size="11">SHIP</text>
+      </g>
+
+      <g class="node" data-label="Awareness"
+         data-tip="Conscious reflection is the engine of freedom. To notice our impulses, question them, and choose — this separates us from pure mechanism.">
+        <circle cx="902" cy="418" r="44" fill="#28a066" filter="url(#sh)"/>
+        <text x="902" y="418" fill="#fff" font-size="11">AWARENESS</text>
+      </g>
+
+      <g class="node" data-label="Decisions"
+         data-tip="The moment-to-moment exercise of will. Each decision is a small act of self-creation — we become what we repeatedly choose.">
+        <circle cx="838" cy="482" r="44" fill="#28a066" filter="url(#sh)"/>
+        <text x="838" y="482" fill="#fff" font-size="11">DECISIONS</text>
+      </g>
+
+      <!-- ── BRIDGE NODES ── -->
+      <g class="node" data-label="Character Shaping"
+         data-tip="Every choice etches itself into who we are. Free will is the chisel; character is the sculpture.">
+        <circle cx="550" cy="165" r="50" fill="#e8c030" filter="url(#sh)"/>
+        <text x="550" y="157" class="label-dark" font-size="11">CHARACTER</text>
+        <text x="550" y="172" class="label-dark" font-size="11">SHAPING</text>
+      </g>
+
+      <g class="node" data-label="Attention"
+         data-tip="The gateway to conscious choice. Where we direct our attention shapes what we value, fear, and ultimately choose.">
+        <circle cx="550" cy="495" r="50" fill="#e8c030" filter="url(#sh)"/>
+        <text x="550" y="495" class="label-dark" font-size="13">ATTENTION</text>
+      </g>
+
+      <!-- ── PRIMARY NODES ── -->
+      <g class="node" data-label="Pain"
+         data-tip="Pain arises from freedom itself — when we must choose without certainty, we bear the full existential weight of authoring our fate.">
+        <circle cx="350" cy="330" r="65" fill="#e05030" filter="url(#sh2)"/>
+        <text x="350" y="330" fill="#fff" font-size="22" letter-spacing="0.1em">PAIN</text>
+      </g>
+
+      <g class="node" data-label="Power"
+         data-tip="Power emerges from the same freedom — the capacity to shape outcomes, exercise agency, and author a life through deliberate choice.">
+        <circle cx="750" cy="330" r="65" fill="#2d9e6b" filter="url(#sh2)"/>
+        <text x="750" y="330" fill="#fff" font-size="22" letter-spacing="0.1em">POWER</text>
+      </g>
+
+      <!-- ── CENTER OVAL ── -->
+      <g class="node" data-label="The Pain of Free Will"
+         data-tip="The central tension: free will gives us agency and meaning, but also the full weight of responsibility for who we become.">
+        <ellipse cx="550" cy="330" rx="90" ry="55"
+                 fill="#e8e4dc" stroke="#c8c4b8" stroke-width="2.5" filter="url(#sh2)"/>
+        <text x="550" y="320" class="label-center" font-size="13.5">The Pain of</text>
+        <text x="550" y="338" class="label-center" font-size="13.5">Free Will</text>
+      </g>
+
+    </svg>
+  </div>
+</div>
+
+<div id="hint">Pinch to zoom · Drag to pan · Tap nodes to explore</div>
+
+<div id="tooltip">
+  <div id="tooltip-header">
+    <span id="ttl"></span>
+    <span id="tt-close">×</span>
+  </div>
+  <div id="ttb"></div>
+</div>
+
+<script>
+// ── Tooltip logic ──
+const tt    = document.getElementById('tooltip');
+const ttl   = document.getElementById('ttl');
+const ttb   = document.getElementById('ttb');
+const ttX   = document.getElementById('tt-close');
+let lastTapped = null;
+
+function showTip(node) {
+  if (lastTapped) lastTapped.classList.remove('tapped');
+  lastTapped = node;
+  node.classList.add('tapped');
+  ttl.textContent = node.dataset.label || '';
+  ttb.textContent = node.dataset.tip   || '';
+  tt.classList.add('show');
+}
+function hideTip() {
+  tt.classList.remove('show');
+  if (lastTapped) { lastTapped.classList.remove('tapped'); lastTapped = null; }
+}
+
+ttX.addEventListener('click', hideTip);
+ttX.addEventListener('touchend', e => { e.preventDefault(); hideTip(); });
+
+document.querySelectorAll('.node').forEach(n => {
+  // Desktop hover
+  n.addEventListener('mouseenter', () => showTip(n));
+  n.addEventListener('mouseleave', hideTip);
+  // Touch tap
+  n.addEventListener('touchend', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (lastTapped === n && tt.classList.contains('show')) { hideTip(); return; }
+    showTip(n);
+  });
+});
+
+// Close on background tap
+document.getElementById('canvas').addEventListener('touchend', e => {
+  if (!e.target.closest('.node')) hideTip();
+});
+
+// ── Dismiss hint after 3s ──
+const hint = document.getElementById('hint');
+setTimeout(() => { hint.style.opacity = '0'; }, 3000);
+
+// ── Pan & Pinch-Zoom ──
+const svg = document.getElementById('mindmap');
+let vpX = 0, vpY = 0, vpScale = 1;
+let isPanning = false;
+let panStart = { x: 0, y: 0 };
+let lastDist = 0;
+let lastMidX = 0, lastMidY = 0;
+
+const MIN_SCALE = 0.4;
+const MAX_SCALE = 4;
+
+function applyTransform() {
+  svg.style.transform = `translate(${vpX}px, ${vpY}px) scale(${vpScale})`;
+  svg.style.transformOrigin = '50% 50%';
+}
+
+function clampPan() {
+  // Allow generous panning so edges stay reachable
+  const maxPan = 600 * vpScale;
+  vpX = Math.max(-maxPan, Math.min(maxPan, vpX));
+  vpY = Math.max(-maxPan, Math.min(maxPan, vpY));
+}
+
+function getTouchDist(t1, t2) {
+  const dx = t1.clientX - t2.clientX;
+  const dy = t1.clientY - t2.clientY;
+  return Math.sqrt(dx*dx + dy*dy);
+}
+
+svg.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    isPanning = true;
+    panStart = { x: e.touches[0].clientX - vpX, y: e.touches[0].clientY - vpY };
+  } else if (e.touches.length === 2) {
+    isPanning = false;
+    lastDist = getTouchDist(e.touches[0], e.touches[1]);
+    lastMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+    lastMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+  }
+}, { passive: true });
+
+svg.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1 && isPanning) {
+    vpX = e.touches[0].clientX - panStart.x;
+    vpY = e.touches[0].clientY - panStart.y;
+    clampPan();
+    applyTransform();
+  } else if (e.touches.length === 2) {
+    const dist = getTouchDist(e.touches[0], e.touches[1]);
+    const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+    const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    const scaleChange = dist / lastDist;
+    const newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, vpScale * scaleChange));
+
+    // Zoom toward pinch midpoint
+    vpX = midX - (midX - vpX) * (newScale / vpScale);
+    vpY = midY - (midY - vpY) * (newScale / vpScale);
+    vpScale = newScale;
+
+    // Also pan with midpoint movement
+    vpX += midX - lastMidX;
+    vpY += midY - lastMidY;
+
+    lastDist = dist;
+    lastMidX = midX;
+    lastMidY = midY;
+    clampPan();
+    applyTransform();
+  }
+}, { passive: false });
+
+svg.addEventListener('touchend', e => {
+  if (e.touches.length < 2) isPanning = false;
+});
+
+// Desktop mouse pan
+svg.addEventListener('mousedown', e => {
+  if (e.target.closest('.node')) return;
+  isPanning = true;
+  panStart = { x: e.clientX - vpX, y: e.clientY - vpY };
+  svg.style.cursor = 'grabbing';
+});
+window.addEventListener('mousemove', e => {
+  if (!isPanning) return;
+  vpX = e.clientX - panStart.x;
+  vpY = e.clientY - panStart.y;
+  clampPan();
+  applyTransform();
+});
+window.addEventListener('mouseup', () => {
+  isPanning = false;
+  svg.style.cursor = '';
+});
+
+// Desktop scroll-to-zoom
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, vpScale * factor));
+  vpX = e.clientX - (e.clientX - vpX) * (newScale / vpScale);
+  vpY = e.clientY - (e.clientY - vpY) * (newScale / vpScale);
+  vpScale = newScale;
+  clampPan();
+  applyTransform();
+}, { passive: false });
+
+// Double-tap to reset
+let lastTap = 0;
+svg.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTap < 300) {
+    vpX = 0; vpY = 0; vpScale = 1;
+    applyTransform();
+  }
+  lastTap = now;
+});
+</script>
+</body>
+</html>
